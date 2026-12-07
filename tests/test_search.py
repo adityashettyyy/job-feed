@@ -1,4 +1,5 @@
 from jobfeed.feed import load, search, fresher_feed, min_years, normalize_city
+from app import create_app
 
 JOBS = load("data/jobs.json")
 
@@ -30,3 +31,11 @@ def test_no_mutation():
 
 def test_unknown_city_empty():
     assert search(JOBS, city="Atlantis") == []
+
+def test_http_endpoint():
+    c = create_app().test_client()
+    r = c.get("/jobs?city=Pune&q=analyst")
+    assert r.status_code == 200
+    data = r.get_json()
+    assert isinstance(data, list) and all(j["city"] == "Pune" for j in data)
+    assert c.get("/jobs?fresher=false").get_json() != c.get("/jobs").get_json()
