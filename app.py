@@ -17,6 +17,10 @@ def create_app(jobs=None):
         resp.headers["Access-Control-Allow-Origin"] = "*"
         return resp
 
+    @app.get("/")
+    def index():
+        return jsonify({"endpoints": ["/jobs?city=Pune&q=analyst"]})
+
     return app
 
 app = create_app()
